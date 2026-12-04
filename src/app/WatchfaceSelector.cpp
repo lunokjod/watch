@@ -24,6 +24,7 @@
 #include "LogView.hpp" // log capabilities
 #include "../UI/AppTemplate.hpp"
 #include "WatchfaceSelector.hpp"
+#include "WatchfaceTile.hpp"
 #include "../lunokIoT.hpp"
 
 WatchfaceSelectorApplication::WatchfaceSelectorApplication() {
@@ -70,14 +71,12 @@ bool WatchfaceSelectorApplication::Tick() {
     TemplateApplication::btnBack->Interact(touched,touchX,touchY);
     SwitchUseOnAlwaysOn->Interact(touched,touchX,touchY);
     if ( touched ) {
-        int cY = touchY/80;
-        if ( touchY < 180 ) { // react only on upper screen
-            int cX = touchX/80;
-            int soff = cX+(cY*3);
-            if ( soff >= watchfacesCaptures ) { soff = watchfacesCaptures-1; }
-            mySelection=soff;
-            LoT().selectedWatchFace=mySelection;
-            //lAppLog("SOFFF: %d\n",soff);
+        for (size_t i = 0; i < watchfacesCaptures; ++i) {
+            if (WatchfaceTile::at(i, watchfacesCaptures).contains(touchX, touchY)) {
+                mySelection = i;
+                LoT().selectedWatchFace = i;
+                break;
+            }
         }
     }
 
@@ -101,24 +100,19 @@ bool WatchfaceSelectorApplication::Tick() {
         canvas->setTextSize(2);
         canvas->setTextColor(ThCol(text));
         canvas->drawString("Select Watchface", canvas->width()/2, 8);
-        int16_t x=0;
-        int16_t y=30;
         for(size_t off=0;off<watchfacesCaptures;off++) {
+            const auto tile = WatchfaceTile::at(off, watchfacesCaptures);
             if ( nullptr != watchfaceCapture[off] ) {
                 if ( off == mySelection ) {
-                    canvas->fillRoundRect(x,y,80,80,5,ThCol(mark));
+                    canvas->fillRoundRect(tile.x,tile.y,tile.width,tile.height,5,ThCol(mark));
                 }
-                canvas->setPivot(x,y);
+                canvas->setPivot(tile.x,tile.y);
                 CanvasWidget * colorBuffer = new CanvasWidget(watchfaceCapture[off]->height(),watchfaceCapture[off]->width());
                 watchfaceCapture[off]->pushRotated(colorBuffer->canvas,0);
-                colorBuffer->DrawTo(canvas,x+10,y+10);
+                colorBuffer->DrawTo(canvas,tile.x+10,tile.y+7);
                 delete colorBuffer;
             }
-            x+=canvas->width()/3;
-            if ( x >= canvas->width() ) {
-                x=40;
-                y+=canvas->height()/3;
-            }
+
         }
         nextRefresh=millis()+(1000/8); // 8 FPS is enought for GUI
         return true;
