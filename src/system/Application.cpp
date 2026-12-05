@@ -42,6 +42,7 @@ extern TTGOClass *ttgo; // access to ttgo specific libs
 #include "../app/WatchfaceAlwaysOn.hpp"
 #include "../app/WatchfaceDot.hpp"
 #include "../app/WatchfaceBasic.hpp"
+#include "../app/WatchfaceRivage.hpp"
 
 #include "SystemEvents.hpp"
 #include <esp_task_wdt.h>
@@ -65,7 +66,7 @@ SemaphoreHandle_t lAppStack = xSemaphoreCreateMutex();
 // elegant https://stackoverflow.com/questions/10722858/how-to-create-an-array-of-classes-types
 // MakeWatch<WatchfaceAlwaysOn>,
 WatchfaceMaker* Watchfaces[] = { MakeWatch<Watchface2Application>,MakeWatch<WatchfaceSquare>,
-                                MakeWatch<WatchfaceDotApplication>,MakeWatch<WatchfaceBasic> };
+                                MakeWatch<WatchfaceDotApplication>,MakeWatch<WatchfaceBasic>,MakeWatch<WatchfaceRivage> };
 
 size_t WatchFacesAvailiable() { return sizeof(Watchfaces)/sizeof(WatchfaceMaker*); }
 
